@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { WhatsAppProvider, OutboundMessage, TemplateMessage, SendResult, InboundMessage } from "../types";
 
 // Local-dev provider. Logs outbound messages to the console instead of calling
@@ -16,13 +17,13 @@ export class MockProvider implements WhatsAppProvider {
   async sendText(msg: OutboundMessage): Promise<SendResult> {
     // eslint-disable-next-line no-console
     console.log(`[whatsapp:mock] -> ${msg.to}: ${msg.body}`);
-    return { ok: true, externalId: `mock_${Date.now()}` };
+    return { ok: true, externalId: `mock_${crypto.randomUUID()}` };
   }
 
   async sendTemplate(msg: TemplateMessage): Promise<SendResult> {
     // eslint-disable-next-line no-console
     console.log(`[whatsapp:mock] -> ${msg.to} [template:${msg.template}]: ${msg.bodyPreview}`);
-    return { ok: true, externalId: `mock_tpl_${Date.now()}` };
+    return { ok: true, externalId: `mock_tpl_${crypto.randomUUID()}` };
   }
 
   parseInbound(payload: unknown): InboundMessage[] {
@@ -34,7 +35,7 @@ export class MockProvider implements WhatsAppProvider {
         from: String(p.from),
         to: String(p.to ?? ""),
         body: String(p.body),
-        externalId: String(p.id ?? `mock_in_${Date.now()}`),
+        externalId: String(p.id ?? `mock_in_${crypto.randomUUID()}`),
         timestamp: new Date(),
       },
     ];

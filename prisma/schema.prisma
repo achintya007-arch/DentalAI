@@ -29,70 +29,92 @@ enum PlanTier {
 }
 
 model Clinic {
-  id             String   @id @default(cuid())
+  id             String  @id @default(cuid())
   name           String
   // The WhatsApp business number patients message (E.164, e.g. +919876543210)
-  whatsappNumber String?  @unique
+  whatsappNumber String? @unique
   city           String?
-  timezone       String   @default("Asia/Kolkata")
+  timezone       String  @default("Asia/Kolkata")
 
-  plan           PlanTier @default(TRIAL)
-  trialEndsAt    DateTime?
-  isActive       Boolean  @default(true)
+  plan        PlanTier  @default(TRIAL)
+  trialEndsAt DateTime?
+  // End of the paid period. Null on a paid plan = activated by hand, no expiry.
+  paidUntil   DateTime?
+  isActive    Boolean   @default(true)
 
   // AI receptionist configuration (business hours, FAQs, treatments, tone)
-  settings       ClinicSettings?
+  settings ClinicSettings?
 
-  users          User[]
-  leads          Lead[]
-  conversations  Conversation[]
-  appointments   Appointment[]
-  followUps      FollowUp[]
-  reminders      Reminder[]
+  users         User[]
+  leads         Lead[]
+  conversations Conversation[]
+  appointments  Appointment[]
+  followUps     FollowUp[]
+  reminders     Reminder[]
+  payments      Payment[]
 
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ClinicSettings {
-  id              String  @id @default(cuid())
-  clinicId        String  @unique
-  clinic          Clinic  @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  clinicId String @unique
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
-  greeting        String  @default("Hi! Thanks for messaging us. How can we help you smile today? 🦷")
+  greeting         String  @default("Hi! Thanks for messaging us. How can we help you smile today? 🦷")
   // Free-text knowledge the AI uses to answer questions
-  aboutClinic     String  @default("")
-  addressText     String  @default("")
+  aboutClinic      String  @default("")
+  addressText      String  @default("")
   // JSON: [{ "name": "Teeth Cleaning", "priceFrom": 500 }, ...]
-  treatments      Json    @default("[]")
+  treatments       Json    @default("[]")
   // JSON: [{ "q": "...", "a": "..." }, ...]
-  faqs            Json    @default("[]")
+  faqs             Json    @default("[]")
   // JSON: { "mon": ["10:00","19:00"], ... } 24h local time, null = closed
-  businessHours   Json    @default("{}")
+  businessHours    Json    @default("{}")
   // Toggle automations
-  autoReply       Boolean @default(true)
+  autoReply        Boolean @default(true)
   followUpsEnabled Boolean @default(true)
   remindersEnabled Boolean @default(true)
 
-  // Owner's personal WhatsApp (E.164) for the Monday revenue report. Empty = off.
-  ownerPhone      String  @default("")
+  // Owner's personal WhatsApp (E.164) for the Monday report. Empty = off.
+  ownerPhone         String    @default("")
+  // Send-once claim for the weekly report
+  lastWeeklyReportAt DateTime?
 
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model User {
-  id           String   @id @default(cuid())
-  clinicId     String
-  clinic       Clinic   @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
   email        String   @unique
   name         String?
   passwordHash String
   role         UserRole @default(OWNER)
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([clinicId])
+}
+
+// One row per Razorpay payment we have processed. The primary key is Razorpay's
+// payment id, so a redelivered webhook can never extend a subscription twice.
+model Payment {
+  id          String    @id
+  clinicId    String
+  clinic      Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  amountPaise Int
+  plan        PlanTier?
+  months      Int       @default(0)
+  // False = money received but not applied automatically; needs a human
+  applied     Boolean
+  note        String    @default("")
+  createdAt   DateTime  @default(now())
 
   @@index([clinicId])
 }
@@ -102,11 +124,11 @@ model User {
 // ----------------------------------------------------------------------------
 
 enum LeadStatus {
-  NEW           // just messaged, no info yet
-  ENGAGED       // chatting with AI
-  QUALIFIED     // gave name + treatment interest
-  BOOKED        // converted to an appointment
-  LOST          // went cold after all follow-ups
+  NEW // just messaged, no info yet
+  ENGAGED // chatting with AI
+  QUALIFIED // gave name + treatment interest
+  BOOKED // converted to an appointment
+  LOST // went cold after all follow-ups
 }
 
 enum LeadSource {
@@ -116,12 +138,12 @@ enum LeadSource {
 }
 
 model Lead {
-  id                String     @id @default(cuid())
-  clinicId          String
-  clinic            Clinic     @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
   name              String?
-  phone             String     // E.164
+  phone             String // E.164
   treatmentInterest String?
   status            LeadStatus @default(NEW)
   source            LeadSource @default(WHATSAPP)
@@ -129,19 +151,19 @@ model Lead {
 
   // WhatsApp consent. optInAt is stamped on the patient's first inbound
   // message; optOutAt when they reply STOP. No proactive sends when opted out.
-  optInAt           DateTime?
-  optOutAt          DateTime?
+  optInAt  DateTime?
+  optOutAt DateTime?
 
   // Follow-up bookkeeping
-  lastContactAt     DateTime?
-  followUpStage     Int        @default(0) // 0=none,1=day1 done,2=day3 done,3=day7 done
+  lastContactAt DateTime?
+  followUpStage Int       @default(0) // 0=none,1=day1 done,2=day3 done,3=day7 done
 
-  conversation      Conversation?
-  appointments      Appointment[]
-  followUps         FollowUp[]
+  conversation Conversation?
+  appointments Appointment[]
+  followUps    FollowUp[]
 
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // One patient phone per clinic
   @@unique([clinicId, phone])
@@ -153,8 +175,8 @@ model Lead {
 // ----------------------------------------------------------------------------
 
 enum MessageDirection {
-  INBOUND   // patient -> clinic
-  OUTBOUND  // clinic/AI -> patient
+  INBOUND // patient -> clinic
+  OUTBOUND // clinic/AI -> patient
 }
 
 enum MessageSender {
@@ -165,35 +187,35 @@ enum MessageSender {
 }
 
 model Conversation {
-  id         String    @id @default(cuid())
-  clinicId   String
-  clinic     Clinic    @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
-  leadId     String    @unique
-  lead       Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId String @unique
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
 
   // Pause the AI so a human can take over from the dashboard
-  aiPaused   Boolean   @default(false)
-  messages   Message[]
+  aiPaused Boolean   @default(false)
+  messages Message[]
 
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([clinicId])
 }
 
 model Message {
-  id             String           @id @default(cuid())
+  id             String       @id @default(cuid())
   conversationId String
-  conversation   Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
-  direction      MessageDirection
-  sender         MessageSender
-  body           String
+  direction  MessageDirection
+  sender     MessageSender
+  body       String
   // Provider message id for idempotency / delivery tracking
-  externalId     String?          @unique
+  externalId String?          @unique
 
-  createdAt      DateTime         @default(now())
+  createdAt DateTime @default(now())
 
   @@index([conversationId, createdAt])
 }
@@ -203,7 +225,7 @@ model Message {
 // ----------------------------------------------------------------------------
 
 enum AppointmentStatus {
-  REQUESTED   // AI captured a slot, pending clinic confirmation
+  REQUESTED // AI captured a slot, pending clinic confirmation
   CONFIRMED
   COMPLETED
   CANCELLED
@@ -211,12 +233,12 @@ enum AppointmentStatus {
 }
 
 model Appointment {
-  id          String            @id @default(cuid())
-  clinicId    String
-  clinic      Clinic            @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
-  leadId      String
-  lead        Lead              @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId String
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
 
   patientName String
   phone       String
@@ -225,10 +247,10 @@ model Appointment {
   status      AppointmentStatus @default(REQUESTED)
   notes       String?
 
-  reminders   Reminder[]
+  reminders Reminder[]
 
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([clinicId, scheduledAt])
 }
@@ -251,19 +273,20 @@ enum FollowUpStage {
 }
 
 model FollowUp {
-  id          String           @id @default(cuid())
-  clinicId    String
-  clinic      Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
-  leadId      String
-  lead        Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId String
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
 
-  stage       FollowUpStage
+  stage        FollowUpStage
   scheduledFor DateTime
-  status      AutomationStatus @default(PENDING)
-  sentAt      DateTime?
+  status       AutomationStatus @default(PENDING)
+  attempts     Int              @default(0) // failed sends so far
+  sentAt       DateTime?
 
-  createdAt   DateTime         @default(now())
+  createdAt DateTime @default(now())
 
   // Don't schedule the same stage twice for a lead
   @@unique([leadId, stage])
@@ -287,19 +310,20 @@ model RateLimitBucket {
 }
 
 model Reminder {
-  id            String           @id @default(cuid())
-  clinicId      String
-  clinic        Clinic           @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  clinicId String
+  clinic   Clinic @relation(fields: [clinicId], references: [id], onDelete: Cascade)
 
   appointmentId String
-  appointment   Appointment      @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
 
-  kind          ReminderKind
-  scheduledFor  DateTime
-  status        AutomationStatus @default(PENDING)
-  sentAt        DateTime?
+  kind         ReminderKind
+  scheduledFor DateTime
+  status       AutomationStatus @default(PENDING)
+  attempts     Int              @default(0) // failed sends so far
+  sentAt       DateTime?
 
-  createdAt     DateTime         @default(now())
+  createdAt DateTime @default(now())
 
   @@unique([appointmentId, kind])
   @@index([status, scheduledFor])

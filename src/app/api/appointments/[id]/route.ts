@@ -3,7 +3,7 @@ import { requireSession } from "@/lib/auth";
 import { updateAppointmentSchema } from "@/lib/validation";
 import { ok, fail, handleError } from "@/lib/api";
 import { scheduleReminders, cancelReminders } from "@/lib/scheduling";
-import { hasConflict } from "@/lib/booking";
+import { updateIfFree } from "@/lib/booking";
 
 // PATCH /api/appointments/:id  -> update status / reschedule
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
@@ -16,20 +16,13 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     });
     if (!existing) return fail("Appointment not found", 404);
 
-    // Double-booking guard on reschedule (exclude this appointment itself).
-    if (body.scheduledAt && (await hasConflict(session.clinicId, new Date(body.scheduledAt), params.id))) {
-      return fail("This slot conflicts with another appointment within 30 minutes", 409);
-    }
-
-    const updated = await prisma.appointment.update({
-      where: { id: params.id },
-      data: {
-        status: body.status,
-        treatment: body.treatment,
-        notes: body.notes,
-        scheduledAt: body.scheduledAt ? new Date(body.scheduledAt) : undefined,
-      },
+    const updated = await updateIfFree(session.clinicId, params.id, {
+      status: body.status,
+      treatment: body.treatment,
+      notes: body.notes,
+      scheduledAt: body.scheduledAt ? new Date(body.scheduledAt) : undefined,
     });
+    if (!updated) return fail("This slot is less than 30 minutes from another appointment", 409);
 
     // Keep reminders in sync with status / time changes.
     if (body.status && ["CANCELLED", "NO_SHOW", "COMPLETED"].includes(body.status)) {

@@ -4,12 +4,15 @@ import { useState } from "react";
 
 // Interactive "what are missed WhatsApp messages costing you" widget for the
 // landing page. Deliberately conservative labels — estimates, not promises.
+const STARTER_PRICE = 2499; // ₹/month, keep in step with the pricing section
+
 export function RoiCalculator() {
   const [missedPerWeek, setMissedPerWeek] = useState(5);
   const [patientValue, setPatientValue] = useState(3000);
 
   const monthlyMissed = missedPerWeek * 4;
-  const monthlyLoss = monthlyMissed * patientValue;
+  const monthlyValue = monthlyMissed * patientValue;
+  const patientsToBreakEven = Math.ceil(STARTER_PRICE / patientValue);
 
   return (
     <div className="card mx-auto max-w-xl text-left">
@@ -44,16 +47,20 @@ export function RoiCalculator() {
         </div>
       </div>
       <div className="mt-5 rounded-lg bg-brand-50 p-4 text-center">
-        <div className="text-sm text-brand-900">Potential revenue slipping away every month*</div>
+        <div className="text-sm text-brand-900">Value of those inquiries each month, if all of them booked*</div>
         <div className="mt-1 text-3xl font-extrabold text-brand-700">
-          ₹{monthlyLoss.toLocaleString("en-IN")}
+          ₹{monthlyValue.toLocaleString("en-IN")}
         </div>
         <div className="mt-2 text-xs text-brand-900/70">
-          DentalFlow AI pays for itself if it recovers just <b>one</b> of these patients.
+          At ₹{STARTER_PRICE.toLocaleString("en-IN")}/month, DentalFlow covers its cost with{" "}
+          <b>
+            {patientsToBreakEven} extra patient{patientsToBreakEven === 1 ? "" : "s"}
+          </b>{" "}
+          a month.
         </div>
       </div>
       <p className="mt-3 text-xs text-slate-400">
-        *Estimate: missed inquiries × 4 weeks × average patient value. Your numbers will vary.
+        *Estimate: missed inquiries × 4 weeks × average patient value, using the numbers you entered. Not every inquiry would book.
       </p>
     </div>
   );

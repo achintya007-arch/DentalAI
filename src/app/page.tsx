@@ -4,30 +4,30 @@ import { RoiCalculator } from "@/components/RoiCalculator";
 const features = [
   {
     title: "AI WhatsApp Receptionist",
-    body: "Replies to every patient in seconds, 24×7. Answers FAQs about timings, prices and treatments in English & Hinglish.",
+    body: "Replies to patients in seconds, 24×7. Answers FAQs about timings, prices and treatments in English & Hinglish.",
     icon: "💬",
   },
   {
     title: "Books Appointments Automatically",
-    body: "Captures name, phone, treatment and preferred slot — then creates the appointment without your receptionist lifting a finger.",
+    body: "Captures name, phone, treatment and preferred slot, checks for clashes, and adds the appointment for your team to confirm.",
     icon: "📅",
   },
   {
-    title: "Never Loses a Lead",
-    body: "Patient didn't book? We follow up on day 1, 3 and 7 automatically — turning cold chats into paying patients.",
+    title: "Follows Up for You",
+    body: "Patient didn't book? We follow up on day 1, 3 and 7 automatically, and stop the moment they book or opt out.",
     icon: "🔁",
   },
   {
-    title: "Cuts No-Shows",
-    body: "Automatic reminders 24 hours and 2 hours before every appointment. Fewer empty chairs, more revenue.",
+    title: "Sends Reminders",
+    body: "Automatic reminders 24 hours and 2 hours before each appointment, so patients don't forget.",
     icon: "⏰",
   },
 ];
 
 const steps = [
-  { n: 1, t: "Connect WhatsApp", d: "Link your clinic's WhatsApp number in 10 minutes. No coding." },
+  { n: 1, t: "Connect WhatsApp", d: "We connect a WhatsApp Business number and get your message templates approved. No coding." },
   { n: 2, t: "Train your AI", d: "Add your treatments, prices and FAQs once. The AI handles the rest." },
-  { n: 3, t: "Watch bookings roll in", d: "Patients chat, the AI books, you see everything in one dashboard." },
+  { n: 3, t: "See every booking", d: "Patients chat, the AI takes the booking, and your team confirms it from one dashboard." },
 ];
 
 export default function LandingPage() {
@@ -50,15 +50,15 @@ export default function LandingPage() {
 
       {/* Hero */}
       <section className="mx-auto max-w-6xl px-6 pb-16 pt-10 text-center">
-        <span className="badge bg-brand-100 text-brand-700">The Missed-Patient Recovery System 🇮🇳</span>
+        <span className="badge bg-brand-100 text-brand-700">WhatsApp receptionist for Indian dental clinics 🇮🇳</span>
         <h1 className="mx-auto mt-5 max-w-3xl text-4xl font-extrabold leading-tight sm:text-5xl">
           Stop losing patients on WhatsApp.{" "}
-          <span className="text-brand-600">Recover them automatically.</span>
+          <span className="text-brand-600">Reply, book and follow up automatically.</span>
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-600">
-          Clinics miss 30–40% of WhatsApp inquiries after hours. DentalFlow AI answers every message
-          in seconds, books the appointment, reminds the patient, and follows up with everyone who
-          didn&apos;t book — then shows you the recovered revenue every Monday.
+          Messages that arrive after hours are easy to miss. DentalFlow AI replies in seconds, takes
+          the booking, reminds the patient, and follows up with people who didn&apos;t book — then
+          sends you the week&apos;s inquiries and bookings every Monday.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link href="/signup" className="btn-primary px-6 py-3 text-base">
@@ -68,7 +68,7 @@ export default function LandingPage() {
             See how it works
           </a>
         </div>
-        <p className="mt-4 text-sm text-slate-500">No credit card needed · Setup in 15 minutes</p>
+        <p className="mt-4 text-sm text-slate-500">No credit card needed · We set it up with you</p>
 
         {/* Chat mock */}
         <div className="mx-auto mt-12 max-w-md rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left shadow-sm">
@@ -93,20 +93,9 @@ export default function LandingPage() {
       {/* Problem + ROI calculator */}
       <section className="bg-slate-50 py-16">
         <div className="mx-auto max-w-4xl px-6 text-center">
-          <h2 className="text-2xl font-bold sm:text-3xl">Every missed WhatsApp is lost revenue</h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-3">
-            {[
-              ["63%", "of patients message on WhatsApp before calling"],
-              ["~40%", "of inquiries go unanswered after clinic hours"],
-              ["₹15k+", "average value of a single converted patient"],
-            ].map(([stat, label]) => (
-              <div key={label} className="card">
-                <div className="text-3xl font-extrabold text-brand-600">{stat}</div>
-                <p className="mt-2 text-sm text-slate-600">{label}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-10">
+          <h2 className="text-2xl font-bold sm:text-3xl">What could missed messages be costing you?</h2>
+          <p className="mt-3 text-slate-600">Put in your own clinic&apos;s numbers.</p>
+          <div className="mt-8">
             <RoiCalculator />
           </div>
         </div>
@@ -115,7 +104,7 @@ export default function LandingPage() {
       {/* Receptionist-hero */}
       <section className="mx-auto max-w-4xl px-6 py-16 text-center">
         <h2 className="text-2xl font-bold sm:text-3xl">
-          Not a replacement for your receptionist. <span className="text-brand-600">A superpower for her.</span>
+          Not a replacement for your receptionist. <span className="text-brand-600">Backup for them.</span>
         </h2>
         <p className="mx-auto mt-4 max-w-2xl text-slate-600">
           DentalFlow handles the 9 PM &ldquo;how much for cleaning?&rdquo; messages, the repeat questions, and the
@@ -128,7 +117,7 @@ export default function LandingPage() {
       {/* Features */}
       <section className="mx-auto max-w-6xl px-6 py-16">
         <h2 className="text-center text-2xl font-bold sm:text-3xl">
-          One AI that does the work of a full-time receptionist
+          What DentalFlow handles for you
         </h2>
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           {features.map((f) => (
@@ -146,7 +135,7 @@ export default function LandingPage() {
       {/* How it works */}
       <section id="how" className="bg-slate-50 py-16">
         <div className="mx-auto max-w-5xl px-6">
-          <h2 className="text-center text-2xl font-bold sm:text-3xl">Live in 15 minutes</h2>
+          <h2 className="text-center text-2xl font-bold sm:text-3xl">How it works</h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
             {steps.map((s) => (
               <div key={s.n} className="card text-center">
@@ -165,7 +154,7 @@ export default function LandingPage() {
       <section className="mx-auto max-w-5xl px-6 py-16">
         <h2 className="text-center text-2xl font-bold sm:text-3xl">Simple pricing for clinics</h2>
         <p className="mt-2 text-center text-slate-600">
-          One recovered patient pays for the whole year. We set everything up for you, free.
+          14-day free trial. We set everything up for you, free.
         </p>
         <div className="mt-10 grid gap-6 sm:grid-cols-2">
           <PricingCard
@@ -179,7 +168,7 @@ export default function LandingPage() {
               "Unlimited inquiries & bookings",
               "24h & 2h appointment reminders",
               "Day 1/3/7 follow-ups for un-booked leads",
-              "Monday recovered-revenue report",
+              "Monday report: inquiries, bookings and upcoming visits",
               "Free white-glove setup",
             ]}
           />
@@ -190,10 +179,8 @@ export default function LandingPage() {
             tagline="For busy multi-dentist clinics"
             features={[
               "Everything in Starter",
-              "Up to 3 WhatsApp numbers",
-              "Multiple receptionist logins",
               "Priority support on WhatsApp",
-              "Custom AI training for your clinic",
+              "We write and tune your FAQs and AI answers",
             ]}
           />
         </div>
@@ -249,7 +236,6 @@ function PricingCard({
 }) {
   return (
     <div className={`card ${highlight ? "ring-2 ring-brand-500" : ""}`}>
-      {highlight && <span className="badge bg-brand-100 text-brand-700">Most popular</span>}
       <h3 className="mt-2 text-xl font-bold">{name}</h3>
       <p className="text-sm text-slate-500">{tagline}</p>
       <div className="mt-4">

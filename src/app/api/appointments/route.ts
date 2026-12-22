@@ -5,7 +5,7 @@ import { requireSession } from "@/lib/auth";
 import { createAppointmentSchema } from "@/lib/validation";
 import { ok, handleError } from "@/lib/api";
 import { scheduleReminders, cancelFollowUps } from "@/lib/scheduling";
-import { hasConflict } from "@/lib/booking";
+import { createIfFree } from "@/lib/booking";
 import { fail } from "@/lib/api";
 
 // GET /api/appointments?from=ISO&to=ISO  -> list appointments
@@ -38,38 +38,34 @@ export async function POST(req: Request) {
     const session = await requireSession();
     const body = createAppointmentSchema.parse(await req.json());
 
-    // Double-booking guard: reject slots within ±30 min of an active booking.
-    if (await hasConflict(session.clinicId, new Date(body.scheduledAt))) {
-      return fail("This slot conflicts with another appointment within 30 minutes", 409);
-    }
-
     // Find or create the lead for this phone.
     const lead = await prisma.lead.upsert({
       where: { clinicId_phone: { clinicId: session.clinicId, phone: body.phone } },
-      update: { name: body.patientName, status: "BOOKED" },
+      update: {},
       create: {
         clinicId: session.clinicId,
         name: body.patientName,
         phone: body.phone,
         treatmentInterest: body.treatment,
-        status: "BOOKED",
         source: "MANUAL",
       },
     });
 
-    const appointment = await prisma.appointment.create({
-      data: {
-        clinicId: session.clinicId,
-        leadId: lead.id,
-        patientName: body.patientName,
-        phone: body.phone,
-        treatment: body.treatment,
-        scheduledAt: new Date(body.scheduledAt),
-        status: "CONFIRMED",
-        notes: body.notes,
-      },
+    const appointment = await createIfFree({
+      clinicId: session.clinicId,
+      leadId: lead.id,
+      patientName: body.patientName,
+      phone: body.phone,
+      treatment: body.treatment,
+      scheduledAt: new Date(body.scheduledAt),
+      status: "CONFIRMED",
+      notes: body.notes,
     });
+    if (!appointment) {
+      return fail("This slot is less than 30 minutes from another appointment", 409);
+    }
 
+    await prisma.lead.update({ where: { id: lead.id }, data: { name: body.patientName, status: "BOOKED" } });
     await cancelFollowUps(lead.id);
     await scheduleReminders(session.clinicId, appointment.id, appointment.scheduledAt);
 

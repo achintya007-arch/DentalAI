@@ -16,7 +16,7 @@ real clinic. Body text must match what you register (params are `{{n}}`).
 | `followup_day7` | MARKETING | Hi {{1}}, last reminder from {{2}} 🦷 — your smile matters! Reply anytime and we'll help you book. Reply STOP to opt out. |
 | `reminder_24h` | UTILITY | Reminder: {{1}}, you have a dental appointment at {{2}} tomorrow ({{3}}). Reply CONFIRM to keep it or RESCHEDULE to change. See you! 🦷 |
 | `reminder_2h` | UTILITY | Hi {{1}}! Your appointment at {{2}} is in ~2 hours ({{3}}). We look forward to seeing you 😊 |
-| `weekly_report` | UTILITY | 📊 {{1}} — your week on DentalFlow AI: {{2}} inquiries, {{3}} appointments booked, {{4}} upcoming this week. Every reply answered in seconds, 24×7. 🦷 |
+| `weekly_report` | UTILITY | 📊 {{1}} — your week on DentalFlow AI: {{2}} inquiries, {{3}} appointments booked, {{4}} upcoming this week. |
 
 Notes
 - **Meta Cloud API:** create each template in WhatsApp Manager with the *same

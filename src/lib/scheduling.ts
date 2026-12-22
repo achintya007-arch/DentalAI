@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { FollowUpStage, ReminderKind } from "@prisma/client";
+import { FollowUpStage, ReminderKind, type Lead } from "@prisma/client";
 
 // ----------------------------------------------------------------------------
 // Helpers that schedule the two automation types. They only create PENDING
@@ -8,6 +8,14 @@ import { FollowUpStage, ReminderKind } from "@prisma/client";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * May we send this lead marketing messages? Leads that messaged the clinic on
+ * WhatsApp opted in by doing so. Manually added ones need recorded consent.
+ */
+export function hasMarketingConsent(lead: Pick<Lead, "source" | "optInAt" | "optOutAt">): boolean {
+  return !lead.optOutAt && (lead.optInAt !== null || lead.source === "WHATSAPP");
+}
 
 /** Schedule the day-1 / day-3 / day-7 follow-ups for an un-booked lead. */
 export async function scheduleFollowUps(clinicId: string, leadId: string, from = new Date()) {
@@ -48,11 +56,17 @@ export async function scheduleReminders(clinicId: string, appointmentId: string,
 
   for (const { kind, before } of kinds) {
     const scheduledFor = new Date(scheduledAt.getTime() - before);
-    // Skip reminders that would already be in the past
-    if (scheduledFor.getTime() <= Date.now()) continue;
+    // Already in the past: don't create it, and drop any left from an earlier time.
+    if (scheduledFor.getTime() <= Date.now()) {
+      await prisma.reminder.updateMany({
+        where: { appointmentId, kind, status: "PENDING" },
+        data: { status: "CANCELLED" },
+      });
+      continue;
+    }
     await prisma.reminder.upsert({
       where: { appointmentId_kind: { appointmentId, kind } },
-      update: { scheduledFor, status: "PENDING" },
+      update: { scheduledFor, status: "PENDING", attempts: 0, sentAt: null },
       create: { clinicId, appointmentId, kind, scheduledFor },
     });
   }

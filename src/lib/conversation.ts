@@ -5,7 +5,7 @@ import { scheduleFollowUps, cancelFollowUps, scheduleReminders } from "@/lib/sch
 import { clinicCanUseAI } from "@/lib/plan";
 import { parseSlot, isValidFutureSlot } from "@/lib/datetime";
 import { isStopMessage, isStartMessage } from "@/lib/whatsapp/window";
-import { hasConflict } from "@/lib/booking";
+import { bookForPatient, ACTIVE_STATUSES } from "@/lib/booking";
 
 // ----------------------------------------------------------------------------
 // The heart of the product. Handles one inbound WhatsApp message end-to-end:
@@ -38,9 +38,9 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   }
 
   // 3. Upsert the lead (one per phone per clinic) and its conversation.
-  const lead = await prisma.lead.upsert({
+  let lead = await prisma.lead.upsert({
     where: { clinicId_phone: { clinicId: clinic.id, phone: msg.from } },
-    update: { lastContactAt: new Date(), status: "ENGAGED" },
+    update: { lastContactAt: new Date() },
     create: {
       clinicId: clinic.id,
       phone: msg.from,
@@ -49,6 +49,31 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
       lastContactAt: new Date(),
     },
   });
+
+  // Appointments they still hold. The look-back covers "running late" and
+  // "thank you" messages around the visit itself.
+  const activeAppointments = await prisma.appointment.findMany({
+    where: {
+      leadId: lead.id,
+      status: { in: ACTIVE_STATUSES },
+      scheduledAt: { gt: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    },
+    orderBy: { scheduledAt: "asc" },
+  });
+  // Staff can also mark a lead BOOKED by hand without creating an appointment.
+  const bookedByHand =
+    lead.status === "BOOKED" && (await prisma.appointment.count({ where: { leadId: lead.id } })) === 0;
+  const isBooked = activeAppointments.length > 0 || bookedByHand;
+
+  // A new message revives a cold lead, but must never un-book a booked patient.
+  const nextStatus = isBooked
+    ? "BOOKED"
+    : ["NEW", "LOST", "BOOKED"].includes(lead.status)
+      ? "ENGAGED"
+      : lead.status;
+  if (nextStatus !== lead.status) {
+    lead = await prisma.lead.update({ where: { id: lead.id }, data: { status: nextStatus } });
+  }
 
   const conversation = await prisma.conversation.upsert({
     where: { leadId: lead.id },
@@ -133,13 +158,18 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   history.push({ role: "patient", content: msg.body });
 
   const ctx = buildClinicContext(clinic, clinic.settings);
+  ctx.currentAppointments = activeAppointments.map(
+    (a) => `${a.patientName}: ${formatSlot(a.scheduledAt, clinic.timezone)}`
+  );
   const result = await runReceptionist(ctx, history);
 
   // 6. Persist any extracted info on the lead.
   const updates: Record<string, unknown> = {};
   if (result.extracted.name && !lead.name) updates.name = result.extracted.name;
   if (result.extracted.treatmentInterest) updates.treatmentInterest = result.extracted.treatmentInterest;
-  if (result.extracted.name || result.extracted.treatmentInterest) updates.status = "QUALIFIED";
+  if (!isBooked && (result.extracted.name || result.extracted.treatmentInterest)) {
+    updates.status = "QUALIFIED";
+  }
   if (Object.keys(updates).length) {
     await prisma.lead.update({ where: { id: lead.id }, data: updates });
   }
@@ -149,48 +179,40 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
   // hallucinated or injected slot (past date, year 9999) must never become a
   // real booking with reminders.
   const slot = parseSlot(result.extracted.preferredSlotISO, clinic.timezone);
-  const conflict = result.readyToBook && slot ? await hasConflict(clinic.id, slot) : false;
+  if (result.readyToBook && slot && isValidFutureSlot(slot)) {
+    const booking = await bookForPatient({
+      clinicId: clinic.id,
+      leadId: lead.id,
+      phone: lead.phone,
+      name: result.extracted.name || lead.name,
+      treatment: result.extracted.treatmentInterest || lead.treatmentInterest,
+      slot,
+    });
 
-  if (conflict && slot) {
-    // Don't create a colliding appointment; ask for another time instead of
-    // sending the AI's "booked!" reply.
-    const slotText = slot.toLocaleString("en-IN", {
-      timeZone: clinic.timezone,
-      day: "numeric",
-      month: "short",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
-    result.reply = `So sorry — ${slotText} just got taken 🙏 Could you share another time that works? Our team will make sure you get a slot.`;
-    if (clinic.settings?.followUpsEnabled !== false) {
-      await scheduleFollowUps(clinic.id, lead.id);
+    if (booking.outcome === "taken") {
+      // Replace the AI's "booked!" reply with a request for another time.
+      result.reply = `So sorry — ${formatSlot(slot, clinic.timezone)} is already taken 🙏 Could you share another time that works?`;
+      if (!isBooked) await ensureFollowUps(clinic, lead.id);
+    } else {
+      await prisma.lead.update({ where: { id: lead.id }, data: { status: "BOOKED" } });
+      await cancelFollowUps(lead.id);
+      if (booking.outcome !== "unchanged" && clinic.settings?.remindersEnabled !== false) {
+        await scheduleReminders(clinic.id, booking.appointment.id, slot);
+      }
     }
-  } else if (result.readyToBook && slot && isValidFutureSlot(slot)) {
-    const appt = await prisma.appointment.create({
-      data: {
-        clinicId: clinic.id,
-        leadId: lead.id,
-        patientName: result.extracted.name || lead.name || "Patient",
-        phone: lead.phone,
-        treatment: result.extracted.treatmentInterest || lead.treatmentInterest,
-        scheduledAt: slot,
-        status: "REQUESTED",
-      },
-    });
-    await prisma.lead.update({ where: { id: lead.id }, data: { status: "BOOKED" } });
-    await cancelFollowUps(lead.id);
-    if (clinic.settings?.remindersEnabled !== false) {
-      await scheduleReminders(clinic.id, appt.id, slot);
+  } else {
+    if (result.readyToBook) {
+      // The AI thinks it booked, but gave no usable time. Never confirm a
+      // booking that doesn't exist.
+      result.reply = "Almost there! Could you please confirm the day and time you'd like to visit? 🙂";
     }
-  } else if (clinic.settings?.followUpsEnabled !== false) {
-    // Not booked yet -> make sure follow-ups are scheduled.
-    await scheduleFollowUps(clinic.id, lead.id);
+    if (!isBooked) await ensureFollowUps(clinic, lead.id);
   }
 
   // 8. Send the reply and store it.
   const wa = getWhatsApp();
   const sent = await wa.sendText({ to: msg.from, body: result.reply });
+  if (!sent.ok) console.error(`[conversation] reply to lead ${lead.id} failed: ${sent.error}`);
   await prisma.message.create({
     data: {
       conversationId: conversation.id,
@@ -199,6 +221,24 @@ export async function handleInbound(msg: InboundMessage): Promise<void> {
       body: result.reply,
       externalId: sent.externalId,
     },
+  });
+}
+
+async function ensureFollowUps(
+  clinic: { id: string; settings: { followUpsEnabled: boolean } | null },
+  leadId: string
+) {
+  if (clinic.settings?.followUpsEnabled !== false) await scheduleFollowUps(clinic.id, leadId);
+}
+
+function formatSlot(slot: Date, timeZone: string): string {
+  return slot.toLocaleString("en-IN", {
+    timeZone,
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
   });
 }
 
@@ -224,5 +264,6 @@ function buildClinicContext(
     businessHours: (settings?.businessHours as ClinicContext["businessHours"]) ?? {},
     timezone: clinic.timezone,
     todayISO,
+    currentAppointments: [],
   };
 }

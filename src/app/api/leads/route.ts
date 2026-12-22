@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { requireSession } from "@/lib/auth";
 import { createLeadSchema } from "@/lib/validation";
 import { ok, handleError } from "@/lib/api";
-import { scheduleFollowUps } from "@/lib/scheduling";
+import { scheduleFollowUps, hasMarketingConsent } from "@/lib/scheduling";
 
 // GET /api/leads?status=NEW&q=ravi  -> list leads for the current clinic
 export async function GET(req: Request) {
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     const session = await requireSession();
     const body = createLeadSchema.parse(await req.json());
 
-    const lead = await prisma.lead.upsert({
+    let lead = await prisma.lead.upsert({
       where: { clinicId_phone: { clinicId: session.clinicId, phone: body.phone } },
       update: { name: body.name, treatmentInterest: body.treatmentInterest, notes: body.notes },
       create: {
@@ -49,11 +49,20 @@ export async function POST(req: Request) {
         treatmentInterest: body.treatmentInterest,
         notes: body.notes,
         source: "MANUAL",
+        optInAt: body.whatsappConsent ? new Date() : null,
         status: "NEW",
       },
     });
 
-    await scheduleFollowUps(session.clinicId, lead.id);
+    // Staff recorded consent for a lead that already existed without it.
+    if (body.whatsappConsent && !lead.optInAt) {
+      lead = await prisma.lead.update({ where: { id: lead.id }, data: { optInAt: new Date() } });
+    }
+
+    // Follow-ups are marketing messages: only with consent, and not once booked.
+    if (hasMarketingConsent(lead) && lead.status !== "BOOKED") {
+      await scheduleFollowUps(session.clinicId, lead.id);
+    }
     return ok(lead, { status: 201 });
   } catch (err) {
     return handleError(err);

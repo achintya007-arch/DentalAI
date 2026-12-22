@@ -24,7 +24,7 @@ Purpose: convert a clinic owner into a free-trial signup. Single, focused CTA.
 │   AI receptionist that replies, books, reminds & follows up.  │
 │                                                                │
 │            [ Start 14-day free trial ]  [ See how ]           │
-│            No credit card · Setup in 15 minutes               │
+│            No credit card · We set it up with you             │
 │                                                                │
 │        ┌────────────────────────────────────────┐            │
 │        │ 🟢 WhatsApp · Smile Dental Clinic        │  chat      │
@@ -35,7 +35,7 @@ Purpose: convert a clinic owner into a free-trial signup. Single, focused CTA.
 │        └────────────────────────────────────────┘            │
 ├──────────────────────────────────────────────────────────────┤
 │   PROBLEM: Every missed WhatsApp is lost revenue              │
-│   [ 63% msg first ] [ 40% unanswered ] [ ₹15k+ per patient ]  │
+│   [ ROI calculator: the clinic enters its own numbers ]       │
 ├──────────────────────────────────────────────────────────────┤
 │   FEATURES (2×2 grid)                                          │
 │   💬 AI Receptionist     📅 Books appointments                 │
@@ -43,7 +43,7 @@ Purpose: convert a clinic owner into a free-trial signup. Single, focused CTA.
 ├──────────────────────────────────────────────────────────────┤
 │   HOW IT WORKS:  ① Connect WhatsApp ② Train AI ③ Get bookings │
 ├──────────────────────────────────────────────────────────────┤
-│   PRICING:   [ Starter ₹1,499/mo ]   [ Pro ₹3,499/mo ★ ]      │
+│   PRICING:   [ Starter ₹2,499/mo ]   [ Pro ₹4,999/mo   ]      │
 ├──────────────────────────────────────────────────────────────┤
 │   CTA band:  "Stop losing patients"  [ Start free trial ]    │
 │   Footer · © DentalFlow AI · Made in India                    │

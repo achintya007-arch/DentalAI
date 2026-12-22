@@ -30,8 +30,8 @@ messages. The result is leaking revenue:
 - **Receptionist overwhelm** — repetitive questions ("timings?", "how much for
   cleaning?") eat the day.
 
-A single converted patient is worth ₹5,000–₹50,000+ in lifetime value. Even one
-recovered patient a month pays for the product many times over. **That gap
+What a converted patient is worth varies by clinic, so ask rather than assume
+(the survey in MARKETING_PLAN.md covers it). **That gap
 between "message received" and "patient booked" is the entire business.**
 
 ---
@@ -144,10 +144,10 @@ recovered patient.
 | Plan | Price | For | Limits |
 | --- | --- | --- | --- |
 | **Trial** | Free 14 days | Everyone at signup | Full features |
-| **Starter** | ₹1,499/mo | Solo & small clinics | 1 WhatsApp number, unlimited inquiries |
-| **Pro** | ₹3,499/mo | Busy multi-dentist clinics | Up to 3 numbers, multiple logins, priority support |
+| **Starter** | ₹2,499/mo | Solo & small clinics | 1 WhatsApp number, unlimited inquiries |
+| **Pro** | ₹4,999/mo | Busy multi-dentist clinics | 1 WhatsApp number, priority support, FAQ writing (extra numbers and logins not built) |
 
-**Path to ₹10,000 MRR:** ~7 Starter clinics, or ~3 Pro clinics, or a small mix.
+**Path to ₹10,000 MRR:** ~4–5 Starter clinics, or ~2–3 Pro clinics, or a small mix.
 Achievable with a focused outbound push to local clinics (see GTM below).
 
 > Billing is **manual in v1** (Razorpay payment link / UPI on trial end). This is
@@ -162,16 +162,16 @@ The product is a means to revenue; distribution is the job.
 
 1. **Hand-pick 30 local clinics** (your city first). Find them on Google Maps /
    Practo; note the ones already using WhatsApp.
-2. **Do the setup for them.** Offer "I'll set it up free in 15 minutes on a
+2. **Do the setup for them.** Offer "I'll set it up free on a
    call." Removing setup friction is the entire sale.
 3. **Demo with their real questions.** Send a few WhatsApp messages live and let
    them watch the AI answer and book. The "wow" closes the deal.
-4. **Free 14-day trial, then ₹1,499/mo.** Collect via Razorpay link. No
+4. **Free 14-day trial, then ₹2,499/mo.** Collect via Razorpay link. No
    contracts.
 5. **Win 1 lighthouse customer → get a testimonial/video → repeat.** Local
    dentists trust other local dentists.
 
-**Target:** 1 paying clinic in week 2–3, 7 paying clinics (₹10k+ MRR) inside 60–90 days.
+**Target:** 1 paying clinic in week 2–3, 5 paying clinics (₹10k+ MRR) inside 60–90 days.
 
 ---
 
@@ -190,7 +190,7 @@ The product is a means to revenue; distribution is the job.
 ## 10. Why this wins
 
 - **Channel-native**: meets Indian patients where they already are — WhatsApp.
-- **ROI is obvious**: one recovered patient > a year of subscription.
-- **Fast to value**: live in 15 minutes, results the same day.
+- **ROI is obvious**: one extra ₹3,000 patient covers a month of Starter.
+- **Fast to value**: we do the setup; WhatsApp approval is the slow step.
 - **Narrow and deep**: built only for dental clinics, so the AI and copy feel
   tailor-made, not generic.

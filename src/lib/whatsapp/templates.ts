@@ -31,7 +31,7 @@ export const TEMPLATE_BODIES: Record<TemplateKey, string> = {
   reminder_2h:
     "Hi {{1}}! Your appointment at {{2}} is in ~2 hours ({{3}}). We look forward to seeing you 😊",
   weekly_report:
-    "📊 {{1}} — your week on DentalFlow AI: {{2}} inquiries, {{3}} appointments booked, {{4}} upcoming this week. Every reply answered in seconds, 24×7. 🦷",
+    "📊 {{1}} — your week on DentalFlow AI: {{2}} inquiries, {{3}} appointments booked, {{4}} upcoming this week.",
 };
 
 /** Fill {{1}}..{{n}} with params to produce the human-readable message text. */

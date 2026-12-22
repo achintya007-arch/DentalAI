@@ -21,6 +21,7 @@ export type ClinicContext = {
   businessHours: Record<string, [string, string] | null>;
   timezone: string;
   todayISO: string; // current date in clinic tz, helps resolve "tomorrow"
+  currentAppointments: string[]; // what this patient already has booked
 };
 
 export type ChatTurn = { role: "patient" | "assistant"; content: string };
@@ -62,6 +63,9 @@ function systemPrompt(ctx: ClinicContext): string {
     ctx.faqs.length ? `FAQs:\n${ctx.faqs.map((f) => `- Q: ${f.q}\n  A: ${f.a}`).join("\n")}` : ``,
     `Business hours (24h, local): ${JSON.stringify(ctx.businessHours)}`,
     ``,
+    ctx.currentAppointments.length
+      ? `THIS PATIENT IS ALREADY BOOKED: ${ctx.currentAppointments.join("; ")}. This is the current truth, even if older messages mention another time. Set readyToBook=true only if their LATEST message asks for a different time.`
+      : `This patient has no appointment right now, even if older messages mention one. Set readyToBook=true only if they are asking for or agreeing to a slot now.`,
     `Respond ONLY as minified JSON matching this TypeScript type:`,
     `{ "reply": string, "extracted": { "name": string|null, "treatmentInterest": string|null, "preferredSlotISO": string|null }, "readyToBook": boolean }`,
     `Set preferredSlotISO to a full ISO datetime in the clinic's LOCAL time with NO timezone offset (e.g. "2026-06-15T16:00:00") only when the patient names a concrete day AND time. Set readyToBook to true only when you have BOTH a name and a concrete slot.`,

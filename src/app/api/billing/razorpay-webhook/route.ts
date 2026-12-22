@@ -1,13 +1,14 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { applyPayment } from "@/lib/billing";
 
 // ----------------------------------------------------------------------------
 // Razorpay webhook — the trial→paid switch. Create a Payment Link in the
 // Razorpay dashboard with `notes.clinicId = <clinic id>` (or reference_id set
 // to the clinic id) and point the webhook at this route with the
-// `payment_link.paid` event enabled. On payment we flip the clinic to STARTER
-// so a paying customer stays live without anyone touching the database.
+// `payment_link.paid` event enabled. The amount paid decides the plan and how
+// long it lasts (see PRICES in src/lib/billing.ts). Payments that match no
+// price are recorded with applied=false for a human to sort out.
 // ----------------------------------------------------------------------------
 
 function verifySignature(rawBody: string, signature: string | null): boolean {
@@ -32,28 +33,30 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  // Extract the clinic id from payment-link notes / reference_id, or from the
-  // payment entity's notes as a fallback.
-  const linkEntity = event?.payload?.payment_link?.entity;
-  const paymentEntity = event?.payload?.payment?.entity;
-  const clinicId: string | undefined =
-    linkEntity?.notes?.clinicId ||
-    linkEntity?.reference_id ||
-    paymentEntity?.notes?.clinicId;
-
-  if (event?.event === "payment_link.paid" || event?.event === "payment.captured") {
-    if (!clinicId) {
-      console.error("[billing] payment received but no clinicId in notes/reference_id");
-      // 200 so Razorpay doesn't retry forever; the payment is visible in their dashboard.
-      return NextResponse.json({ received: true, matched: false });
-    }
-    const updated = await prisma.clinic.updateMany({
-      where: { id: clinicId },
-      data: { plan: "STARTER", isActive: true },
-    });
-    console.log(`[billing] clinic ${clinicId} upgraded to STARTER (matched=${updated.count})`);
-    return NextResponse.json({ received: true, matched: updated.count === 1 });
+  if (event?.event !== "payment_link.paid" && event?.event !== "payment.captured") {
+    return NextResponse.json({ received: true, ignored: event?.event ?? "unknown" });
   }
 
-  return NextResponse.json({ received: true, ignored: event?.event ?? "unknown" });
+  const link = event?.payload?.payment_link?.entity;
+  const payment = event?.payload?.payment?.entity;
+  const clinicId: string | undefined =
+    link?.notes?.clinicId || link?.reference_id || payment?.notes?.clinicId;
+
+  // 200 on these: a retry can't fix them, and the payment is in the Razorpay dashboard.
+  if (!clinicId || !payment?.id || typeof payment.amount !== "number") {
+    console.error("[billing] payment received without a clinicId or payment details", payment?.id);
+    return NextResponse.json({ received: true, outcome: "unmatched" });
+  }
+
+  // A database error throws -> 500 -> Razorpay retries; retries are idempotent.
+  const outcome = await applyPayment({
+    paymentId: payment.id,
+    clinicId,
+    amountPaise: payment.amount,
+    currency: payment.currency ?? "INR",
+  });
+  if (outcome === "needs_review" || outcome === "unknown_clinic") {
+    console.error(`[billing] payment ${payment.id} for clinic ${clinicId} NOT applied: ${outcome}`);
+  }
+  return NextResponse.json({ received: true, outcome });
 }

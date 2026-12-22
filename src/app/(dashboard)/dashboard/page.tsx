@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { trialDaysLeft } from "@/lib/plan";
+import { clinicCanUseAI, trialDaysLeft } from "@/lib/plan";
 import { StatCard, PageHeader, ApptBadge } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +33,8 @@ export default async function DashboardPage() {
 
   const daysLeft = clinic ? trialDaysLeft(clinic) : 0;
   const onTrial = clinic?.plan === "TRIAL";
+  const paidEndsSoon = clinic?.paidUntil && clinic.paidUntil.getTime() < Date.now() + 5 * 86_400_000;
+  const timeZone = clinic?.timezone ?? "Asia/Kolkata";
   const treatments = (clinic?.settings?.treatments as unknown[] | undefined) ?? [];
   const setupSteps = [
     { done: treatments.length > 0, label: "Add your treatments & prices", href: "/settings" },
@@ -54,7 +56,7 @@ export default async function DashboardPage() {
           <span>
             {daysLeft > 0
               ? `Free trial — ${daysLeft} day${daysLeft === 1 ? "" : "s"} left. Your AI receptionist stays on after you upgrade.`
-              : "Your trial has ended — the AI receptionist is paused until you upgrade."}
+              : "Your trial has ended — the AI receptionist and reminders are paused until you upgrade."}
           </span>
           <span className="badge bg-white text-slate-700 ring-1 ring-slate-200">
             Upgrade: ask us for your payment link
@@ -62,9 +64,17 @@ export default async function DashboardPage() {
         </div>
       )}
 
+      {clinic && !onTrial && paidEndsSoon && (
+        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          {clinicCanUseAI(clinic)
+            ? `Your plan is due for renewal on ${clinic.paidUntil!.toLocaleDateString("en-IN", { timeZone, day: "numeric", month: "short" })}. Ask us for your payment link.`
+            : "Your plan has ended — the AI receptionist and reminders are paused until you renew."}
+        </div>
+      )}
+
       {!setupDone && (
         <div className="card mb-6">
-          <h2 className="mb-3 font-semibold">Finish setup — go live in 15 minutes</h2>
+          <h2 className="mb-3 font-semibold">Finish setup</h2>
           <ul className="space-y-2 text-sm">
             {setupSteps.map((s) => (
               <li key={s.label} className="flex items-center gap-2">
@@ -104,7 +114,7 @@ export default async function DashboardPage() {
                   </div>
                   <div className="text-right">
                     <div className="text-slate-700">
-                      {a.scheduledAt.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}
+                      {a.scheduledAt.toLocaleString("en-IN", { timeZone, day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}
                     </div>
                     <ApptBadge status={a.status} />
                   </div>

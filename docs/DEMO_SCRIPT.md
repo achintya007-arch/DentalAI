@@ -17,7 +17,7 @@ Goal: make a dentist say **"how do I get this?"** in under 10 minutes. Sell the
 3. Settings filled with **the dentist's real clinic details** (name, 3–4 real
    treatments + prices, 2 FAQs, timings). Personalisation is what sells.
 4. WhatsApp test number live; **the dentist's phone added as a test recipient.**
-5. A Razorpay payment link open in another tab (₹1,499/mo). See onboarding guide.
+5. A Razorpay payment link open in another tab (₹2,499/mo). See onboarding guide.
 
 ---
 
@@ -41,17 +41,17 @@ Goal: make a dentist say **"how do I get this?"** in under 10 minutes. Sell the
 - **Leads** → open the conversation you just had. "Every chat, captured."
 - **Appointments** → the new booking is here; flip it to **Confirmed**.
 - **Leads** → point to a `QUALIFIED` lead: "This patient asked but didn't book.
-  DentalFlow follows up automatically on day 1, 3 and 7 — that's recovered
-  revenue you're losing today."
+  DentalFlow follows up automatically on day 1, 3 and 7, and stops when they
+  book."
 
 **(7:00) Show reminders — 1 min.**
 - On **Appointments**, explain the 24h + 2h reminders. (To show one *live*, you
   can trigger it on the spot — see "Demo reminders on demand" below.)
-> "Reminders cut no-shows. Fewer empty chairs."
+> "Every patient gets reminded without anyone at the desk doing it."
 
 **(8:00) Price + close — 2 min.**
-> "It's ₹1,499 a month. One recovered patient pays for the whole year. I'll set
-> it up on your number this week — 15 minutes, I do it for you. Shall we start
+> "It's ₹2,499 a month — what is one new patient worth to you? I'll set it up
+> for you, including WhatsApp's approval steps. Shall we start
 > your free 14-day trial today?"
 - Send the Razorpay link. **Ask for the card / UPI now**, not "think about it."
 

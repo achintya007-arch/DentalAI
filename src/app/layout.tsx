@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "DentalFlow AI — Never miss a patient on WhatsApp",
+  title: "DentalFlow AI — WhatsApp receptionist for dental clinics",
   description:
     "AI WhatsApp receptionist for dental clinics in India. Capture leads, book appointments, send reminders, and follow up automatically.",
 };

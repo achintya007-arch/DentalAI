@@ -25,6 +25,8 @@ export const createLeadSchema = z.object({
   phone: z.string().min(8).max(20),
   treatmentInterest: z.string().max(120).optional(),
   notes: z.string().max(1000).optional(),
+  // True only if the patient agreed to WhatsApp messages. Required for follow-ups.
+  whatsappConsent: z.boolean().optional(),
 });
 
 export const createAppointmentSchema = z.object({

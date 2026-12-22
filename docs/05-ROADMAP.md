@@ -142,7 +142,7 @@ when customers pull, not before.
 
 ### Pricing evolution
 ```
-v1 today:     Trial → Starter ₹1,499 → Pro ₹3,499   (manual billing)
+v1 today:     Trial → Starter ₹2,499 → Pro ₹4,999   (manual billing)
 6-month:      + Clinic/Enterprise (multi-location) + usage-based payments add-on
 12-month:     per-seat + campaign credits + integration add-ons
 ```

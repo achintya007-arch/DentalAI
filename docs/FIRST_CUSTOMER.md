@@ -1,6 +1,6 @@
 # DentalFlow AI — First Customer Playbook
 
-One job: **deploy → demo → collect ₹1,499.** No features, no scale. This file is
+One job: **deploy → demo → collect ₹2,499.** No features, no scale. This file is
 the runbook.
 
 ---
@@ -26,7 +26,7 @@ VALIDATE (15 min click-through on the live URL)
 □ Test reminders             → booking schedules 24h/2h; trigger cron to verify
 
 SELL
-□ Create payment collection flow → Razorpay payment link ₹1,499/mo (manual)
+□ Create payment collection flow → Razorpay payment link ₹2,499/mo (manual)
 □ Create onboarding guide        → docs/ONBOARDING.md (done)
 □ Create demo script             → docs/DEMO_SCRIPT.md (done)
 □ Ready to pitch                 → book 5 local clinic meetings
@@ -63,7 +63,7 @@ META_WHATSAPP_TOKEN / META_PHONE_NUMBER_ID / META_APP_SECRET / META_WEBHOOK_VERI
 - Spin up the **Meta Cloud API test number**; set `WHATSAPP_PROVIDER=meta` +
   Meta env; point the webhook at `/api/whatsapp/webhook`; add YOUR phone as a
   test recipient and confirm an end-to-end AI reply.
-- Create the **Razorpay ₹1,499 payment link**.
+- Create the **Razorpay ₹2,499 payment link**.
 
 ### Day 2 — VALIDATE (make it demo-proof) + line up meetings
 - Run the full **First Customer Checklist** validate block on the live URL.
@@ -80,12 +80,12 @@ META_WHATSAPP_TOKEN / META_PHONE_NUMBER_ID / META_APP_SECRET / META_WEBHOOK_VERI
 - White-glove onboard the first "yes" using `docs/ONBOARDING.md`: their number,
   their treatments/FAQs, smoke test, done.
 - Repeat the demo with the other 4. One paying clinic in 72 hours is the target;
-  ₹10,000 MRR is ~7 of them.
+  ₹10,000 MRR is ~4–5 of them.
 
 ---
 
 ## What is NOT needed for the first customer (resist the urge)
 In-app subscription billing, calendar/availability engine, multi-number support,
 RLS, analytics, mobile app, more languages. None of these stand between you and
-the first ₹1,499. Ship the demo, collect the money, *then* revisit the audit
+the first ₹2,499. Ship the demo, collect the money, *then* revisit the audit
 backlog.

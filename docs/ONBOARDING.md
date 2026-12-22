@@ -57,12 +57,15 @@ You do this *for* the dentist on a call. Do not make them self-serve in v1.
 ## Collecting money tomorrow (NO code needed)
 You do **not** need in-app billing to charge your first customers. Use a
 **Razorpay Payment Link** (or UPI):
-1. Razorpay Dashboard → **Payment Links** → create a recurring/one-time link for
-   **₹1,499/month** (label "DentalFlow AI — Starter").
+1. Razorpay Dashboard → **Payment Links** → create a one-time link for
+   **exactly** ₹2,499 (Starter), ₹17,988 (Starter, 12 months), ₹4,999 (Pro) or
+   ₹999 (design partner). Add a note `clinicId` = the clinic's ID. Any other
+   amount is recorded but **not** activated (prices live in `src/lib/billing.ts`).
 2. Send the link on WhatsApp/email at the end of the demo. Ask them to pay now to
    start the trial-to-paid.
-3. When paid, mark them as a customer. (Plan enforcement exists in code; for the
-   first handful of clinics, manage status manually.)
+3. When paid, the webhook activates the plan and sets its end date. The AI and
+   reminders pause 3 days after that date unless they pay again. For UPI or cash,
+   set `plan` and `paidUntil` on the clinic by hand (`npm run db:studio`).
 
 This is deliberately manual — chasing automated subscriptions before you have
 paying clinics is the wrong order.

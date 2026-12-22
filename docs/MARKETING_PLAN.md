@@ -11,12 +11,15 @@ and [DEMO_SCRIPT.md](./DEMO_SCRIPT.md).
 **Category:** Missed-Patient Recovery System (not "AI chatbot" — chatbots are a
 ₹999 commodity).
 
-**Pitch:** *"Clinics lose 30–40% of WhatsApp inquiries after hours. DentalFlow
-answers every message in seconds, books the appointment, follows up with
-everyone who didn't book — and shows you the recovered revenue every Monday."*
+**Pitch:** *"When a patient messages after closing time, who replies? DentalFlow
+answers in seconds, takes the booking, follows up with people who didn't book —
+and sends you the week's inquiries and bookings every Monday."*
+
+**Claims rule:** quote no statistic unless it comes from our survey (section 3)
+or a named source. Until then, ask the dentist for their own numbers.
 
 **Price:** ₹2,499/mo (₹1,499/mo billed annually). Pro ₹4,999. 14-day free
-trial, free white-glove setup. One recovered patient ≈ a year of subscription.
+trial, free white-glove setup. At ₹2,499, one extra ₹3,000 patient covers a month.
 
 **Golden rule:** the receptionist is the *hero*, never the casualty. She gets
 superpowers (after-hours coverage, no repeat questions, one dashboard); the
